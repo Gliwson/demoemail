@@ -1,26 +1,27 @@
 package com.example.demoemail.email;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@SpringBootTest
+import javax.mail.Session;
+import javax.mail.internet.MimeMessage;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mail.javamail.JavaMailSender;
+
 class EmailSenderServiceServiceImplTest {
 
-    @Autowired
-    private EmailSenderServiceServiceImpl emailSenderImpl;
-
     @Test
-    void sendEmail() throws InterruptedException {
-        //given
-        String to = "eekreew@gmail.com";
-        String title = "asd";
-        String content = "dasdasd";
-        //when
-        emailSenderImpl.sendEmail(to, title, content);
-        emailSenderImpl.sendEmail(to, title, content);
-        emailSenderImpl.sendEmail(to, title, content);
-        emailSenderImpl.sendEmail(to, title, content);
-    }
+    void sendEmailSendsMessageThroughMailSender() {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+        EmailSenderServiceServiceImpl service =
+                new EmailSenderServiceServiceImpl(sender, "from@example.com", "reply@example.com");
 
+        service.sendEmail("to@example.com", "temat", "<p>tresc</p>");
+
+        verify(sender).send(any(MimeMessage.class));
+    }
 }

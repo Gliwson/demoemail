@@ -1,5 +1,6 @@
 package com.example.demoemail.email;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -13,26 +14,32 @@ import javax.mail.internet.MimeMessage;
 public class EmailSenderServiceServiceImpl implements EmailSenderService {
 
 
-    private JavaMailSender javaMailSender;
+    private final JavaMailSender javaMailSender;
+    private final String from;
+    private final String replyTo;
 
-    public EmailSenderServiceServiceImpl(JavaMailSender javaMailSender) {
+    public EmailSenderServiceServiceImpl(JavaMailSender javaMailSender,
+                                         @Value("${app.mail.from}") String from,
+                                         @Value("${app.mail.reply-to}") String replyTo) {
         this.javaMailSender = javaMailSender;
+        this.from = from;
+        this.replyTo = replyTo;
     }
 
 
     @Override
     public void sendEmail(String to, String title, String content) {
         MimeMessage mail = javaMailSender.createMimeMessage();
-        String[] dsaddsad = {"eekreew@gmail.com"};
+        String[] recipients = {to};
         try {
             MimeMessageHelper helper = new MimeMessageHelper(mail, true);
-            helper.setTo(dsaddsad);
-            helper.setReplyTo("eekreew@gmail.com");
-            helper.setFrom("eekreew@gmail.com");
+            helper.setTo(recipients);
+            helper.setReplyTo(replyTo);
+            helper.setFrom(from);
             helper.setSubject(title);
             helper.setText(content, true);
         } catch (MessagingException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Nie udalo sie zbudowac wiadomosci e-mail", e);
         }
         javaMailSender.send(mail);
     }
