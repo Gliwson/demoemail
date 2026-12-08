@@ -1,21 +1,15 @@
 package com.example.demoemail.email;
 
-import org.junit.jupiter.api.RepeatedTest;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.junit.jupiter.api.Test;
-
-import javax.mail.MessagingException;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class SendMailTest {
 
+    /** Test nie laczy sie z prawdziwym SMTP - sprawdza tylko walidacje konfiguracji (brak zmiennych srodowiskowych). */
     @Test
-    void main() throws MessagingException {
-        new SendMail().send();
-    }
-
-    @Test
-    void send() {
-
+    @org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable(named = "MAIL_PASSWORD", matches = ".+")
+    void sendWithoutCredentialsFails() {
+        assertThrows(IllegalStateException.class, () -> new SendMail().send());
     }
 }
