@@ -21,11 +21,11 @@ public class SendMail {
     private static final int PORT = 465;
     //465
     // Adres email osby która wysyła maila
-    private static final String FROM = "eekreew@gmail.com";
+    private static final String FROM = System.getenv("MAIL_USERNAME");
     // Hasło do konta osoby która wysyła maila
-    private static final String PASSWORD = "ekrew123456";
+    private static final String PASSWORD = System.getenv("MAIL_PASSWORD");
     // Adres email osoby do której wysyłany jest mail
-    private static final String TO = "eekreew@gmail.com";
+    private static final String TO = System.getenv().getOrDefault("MAIL_TO", String.valueOf(System.getenv("MAIL_USERNAME")));
     // Temat wiadomości
     private static final String SUBJECT = "Hello World";
     // Treść wiadomości
